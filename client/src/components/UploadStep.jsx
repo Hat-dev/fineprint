@@ -1,14 +1,6 @@
-import { useState, useRef } from 'react';
-import { extractContract } from '../services/api';
+import { useState, useRef, useEffect } from 'react';
+import { extractContract, getSamples } from '../services/api';
 import StatusLine from './StatusLine';
-
-function checkQuality(file, img) {
-  if (img.naturalWidth < 400 || img.naturalHeight < 400)
-    return 'Image is too small or blurry. Please retake with better lighting.';
-  if (file && file.size < 20 * 1024)
-    return 'File may be too low quality. Try a clearer photo.';
-  return null;
-}
 
 async function svgToJpeg(svgUrl) {
   return new Promise((resolve, reject) => {
@@ -29,40 +21,38 @@ async function svgToJpeg(svgUrl) {
   });
 }
 
-function FactRow({ label, value }) {
-  return (
-    <div className="flex items-start justify-between gap-3 py-2.5"
-         style={{ borderBottom: '1px solid #F0EDE8' }}>
-      <span className="text-sm shrink-0" style={{ color: '#6B6860' }}>{label}</span>
-      <span className="text-sm font-semibold text-right" style={{ color: '#1B1F2A' }}>{value}</span>
-    </div>
-  );
+function checkQuality(file, img) {
+  if (img.naturalWidth < 400 || img.naturalHeight < 400)
+    return 'Image is too small. Please retake with better lighting.';
+  if (file && file.size < 20 * 1024)
+    return 'File may be too low quality. Try a clearer photo.';
+  return null;
 }
 
 export default function UploadStep({ onExtracted }) {
-  const [preview, setPreview]             = useState(null);
-  const [qualityWarn, setQualityWarn]     = useState(null);
-  const [status, setStatus]               = useState(null);
-  const [statusDone, setStatusDone]       = useState(false);
-  const [error, setError]                 = useState(null);
-  const [extracted, setExtracted]         = useState(null);
-  const [lowConf, setLowConf]             = useState([]);
-  const [confirmed, setConfirmed]         = useState({});
+  const [preview, setPreview]         = useState(null);
+  const [qualityWarn, setQualityWarn] = useState(null);
+  const [status, setStatus]           = useState(null);
+  const [statusDone, setStatusDone]   = useState(false);
+  const [error, setError]             = useState(null);
+  const [samples, setSamples]         = useState([]);
+  const [activeSample, setActiveSample] = useState(null);
   const fileRef = useRef();
 
-  async function runExtraction(base64, mediaType = 'image/jpeg') {
+  useEffect(() => {
+    getSamples().then(setSamples).catch(() => {});
+  }, []);
+
+  async function runExtraction(base64, mediaType, presetIntakeAnswers = null) {
     setError(null);
     setStatus('Reading your contract…');
     setStatusDone(false);
     try {
       const result = await extractContract(base64, mediaType);
-      setStatus('Contract read successfully');
+      setStatus('Contract read');
       setStatusDone(true);
-      const low = Object.entries(result)
-        .filter(([k, v]) => k !== 'raw_text_excerpt' && v?.confidence < 0.7 && v?.value !== null)
-        .map(([k, v]) => ({ field: k, ...v }));
-      setLowConf(low);
-      setExtracted(result);
+      // Pass preset intake answers alongside extracted data
+      onExtracted(result, presetIntakeAnswers);
     } catch (e) {
       setStatus(null);
       setError(e.message);
@@ -71,7 +61,7 @@ export default function UploadStep({ onExtracted }) {
 
   async function handleFile(file) {
     if (!file) return;
-    setQualityWarn(null); setExtracted(null); setLowConf([]);
+    setQualityWarn(null); setActiveSample(null);
     const url = URL.createObjectURL(file);
     setPreview(url);
     const img = new Image();
@@ -79,31 +69,36 @@ export default function UploadStep({ onExtracted }) {
       const warn = checkQuality(file, img);
       if (warn) { setQualityWarn(warn); return; }
       const reader = new FileReader();
-      reader.onload = e => runExtraction(e.target.result.split(',')[1], file.type || 'image/jpeg');
+      reader.onload = e =>
+        runExtraction(e.target.result.split(',')[1], file.type || 'image/jpeg');
       reader.readAsDataURL(file);
     };
     img.src = url;
   }
 
-  async function loadSample() {
-    setQualityWarn(null); setExtracted(null); setLowConf([]);
-    setPreview('/sample_contract.svg');
+  async function loadSample(sample) {
+    setQualityWarn(null); setActiveSample(sample.id);
+    setPreview(sample.contractFile);
+    const url = sample.contractFile;
     try {
-      const base64 = await svgToJpeg('/sample_contract.svg');
-      runExtraction(base64, 'image/jpeg');
-    } catch {
-      const resp = await fetch('/sample_contract.svg');
-      const text = await resp.text();
-      runExtraction(btoa(unescape(encodeURIComponent(text))), 'image/svg+xml');
+      let base64, mediaType;
+      if (url.endsWith('.svg')) {
+        base64 = await svgToJpeg(url);
+        mediaType = 'image/jpeg';
+      } else {
+        const resp = await fetch(url);
+        const blob = await resp.blob();
+        base64 = await new Promise(res => {
+          const r = new FileReader();
+          r.onload = e => res(e.target.result.split(',')[1]);
+          r.readAsDataURL(blob);
+        });
+        mediaType = blob.type || 'image/jpeg';
+      }
+      runExtraction(base64, mediaType, sample.intakeAnswers);
+    } catch (e) {
+      setError(`Could not load sample: ${e.message}`);
     }
-  }
-
-  function handleContinue() {
-    const merged = { ...extracted };
-    Object.entries(confirmed).forEach(([field, value]) => {
-      if (merged[field]) merged[field] = { ...merged[field], value, confidence: 1 };
-    });
-    onExtracted(merged);
   }
 
   return (
@@ -119,22 +114,20 @@ export default function UploadStep({ onExtracted }) {
       {/* Upload zone */}
       <div
         onClick={() => fileRef.current?.click()}
-        className="flex flex-col items-center justify-center gap-3 py-8 px-5
-                   rounded-2xl cursor-pointer transition-colors"
-        style={{ border: '2px dashed #BDB8B0', background: preview ? '#FAFAF7' : '#FAFAF7' }}
+        className="flex flex-col items-center justify-center gap-3 py-7 px-5 rounded-2xl cursor-pointer transition-colors"
+        style={{ border: '2px dashed #BDB8B0', background: '#FAFAF7' }}
       >
         {preview ? (
           <img src={preview} alt="Contract preview"
-               className="max-h-36 w-auto rounded-xl object-contain shadow-sm" />
+               className="max-h-32 w-auto rounded-xl object-contain shadow-sm" />
         ) : (
           <>
             <div className="w-14 h-14 rounded-2xl flex items-center justify-center"
                  style={{ background: '#EBF2FC' }}>
               <svg className="w-7 h-7 text-trust-700" viewBox="0 0 24 24" fill="none"
                    stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
-                <rect x="3" y="3" width="18" height="18" rx="3"/>
-                <circle cx="8.5" cy="8.5" r="1.5" fill="currentColor" stroke="none"/>
-                <path d="M21 15l-5-5L5 21"/>
+                <path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/>
+                <circle cx="12" cy="13" r="4"/>
               </svg>
             </div>
             <div className="text-center">
@@ -161,69 +154,58 @@ export default function UploadStep({ onExtracted }) {
         </div>
       )}
 
-      {/* Divider */}
-      <div className="flex items-center gap-3">
-        <div className="h-px flex-1" style={{ background: '#E6E1DA' }} />
-        <span className="text-sm" style={{ color: '#ADA8A0' }}>or</span>
-        <div className="h-px flex-1" style={{ background: '#E6E1DA' }} />
-      </div>
-
-      {/* Sample contract */}
-      <button onClick={loadSample} className="btn-secondary">
-        Use sample contract for demo
-      </button>
-
-      {/* Status + error */}
       <StatusLine text={status} done={statusDone} />
       {error && (
-        <div className="p-4 rounded-2xl text-sm" style={{ background: '#FDE8E8', color: '#9C1917' }}>
-          {error}
-        </div>
+        <div className="p-4 rounded-2xl text-sm" style={{ background: '#FDE8E8', color: '#9C1917' }}>{error}</div>
       )}
 
-      {/* Low-confidence confirmations */}
-      {lowConf.length > 0 && (
-        <div className="space-y-3">
-          <p className="text-sm font-semibold" style={{ color: '#1B1F2A' }}>
-            Please confirm — AI wasn't fully certain:
-          </p>
-          {lowConf.map(({ field, value, confidence }) => (
-            <div key={field} className="p-4 rounded-2xl space-y-2"
-                 style={{ background: '#FEF3D6', border: '1px solid #FDD896' }}>
-              <p className="field-label" style={{ color: '#9C6300' }}>
-                {field.replace(/_/g, ' ')} — {Math.round(confidence * 100)}% confident
-              </p>
-              <input
-                className="w-full px-3 py-2 rounded-xl text-sm bg-white focus:outline-none"
-                style={{ border: '1.5px solid #FDD896' }}
-                defaultValue={typeof value === 'object' ? JSON.stringify(value) : value}
-                onChange={e => setConfirmed(c => ({ ...c, [field]: e.target.value }))}
-              />
-            </div>
-          ))}
-        </div>
-      )}
+      {/* ── Sample picker ── */}
+      {samples.length > 0 && (
+        <>
+          <div className="flex items-center gap-3">
+            <div className="h-px flex-1" style={{ background: '#E6E1DA' }} />
+            <span className="text-sm" style={{ color: '#ADA8A0' }}>or try a sample story</span>
+            <div className="h-px flex-1" style={{ background: '#E6E1DA' }} />
+          </div>
 
-      {/* Extracted facts */}
-      {extracted && !error && (
-        <div className="card space-y-0">
-          <p className="text-sm font-bold mb-1" style={{ color: '#1B1F2A' }}>Extracted from document</p>
-          {[
-            ['Basic salary',          extracted.basic_salary?.value
-                                        ? `${extracted.basic_salary.currency} ${extracted.basic_salary.value}/month`
-                                        : '—'],
-            ['Start date',            extracted.start_date?.value || '—'],
-            ['Contract type',         extracted.contract_type?.value || '—'],
-            ['Notice period',         extracted.notice_period?.value || '—'],
-            ['Exit reason in letter', extracted.exit_reason_stated_in_letter?.value || '—'],
-          ].map(([label, val]) => <FactRow key={label} label={label} value={val} />)}
-        </div>
-      )}
-
-      {extracted && !error && (
-        <button className="btn-primary" onClick={handleContinue}>
-          Looks right — continue →
-        </button>
+          <div className="space-y-3">
+            {samples.map(sample => (
+              <button
+                key={sample.id}
+                onClick={() => loadSample(sample)}
+                className="w-full text-left px-4 py-4 rounded-2xl transition-all active:scale-[0.98]"
+                style={{
+                  background: activeSample === sample.id ? '#EBF2FC' : '#FAFAF7',
+                  border: `1.5px solid ${activeSample === sample.id ? '#1B4F9E' : '#E6E1DA'}`,
+                }}
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex-1 min-w-0">
+                    <p className="font-semibold text-sm" style={{ color: '#1B1F2A' }}>{sample.label}</p>
+                    <p className="text-sm mt-0.5" style={{ color: '#6B6860' }}>{sample.description}</p>
+                  </div>
+                  {activeSample === sample.id && (
+                    <span className="w-5 h-5 rounded-full flex items-center justify-center shrink-0 mt-0.5"
+                          style={{ background: '#1B4F9E' }}>
+                      <svg className="w-3 h-3 text-white" viewBox="0 0 12 10" fill="none">
+                        <path d="M1 5l3.5 3.5L11 1" stroke="white" strokeWidth="1.8"
+                              strokeLinecap="round" strokeLinejoin="round"/>
+                      </svg>
+                    </span>
+                  )}
+                </div>
+                <div className="flex flex-wrap gap-1.5 mt-2">
+                  {(sample.tags || []).map(tag => (
+                    <span key={tag} className="text-xs px-2 py-0.5 rounded-full"
+                          style={{ background: '#EDE8E1', color: '#6B6860' }}>
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+              </button>
+            ))}
+          </div>
+        </>
       )}
     </div>
   );

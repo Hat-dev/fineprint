@@ -1,34 +1,41 @@
 import { useState } from 'react';
+import { getLang } from './constants/languages';
 import PhoneFrame from './components/PhoneFrame';
 import Stepper from './components/Stepper';
+import LanguagePicker from './components/LanguagePicker';
 import UploadStep from './components/UploadStep';
-import DetectStep from './components/DetectStep';
+import ReviewStep from './components/ReviewStep';
 import IntakeStep from './components/IntakeStep';
 import ResultsStep from './components/ResultsStep';
 import NextStepsStep from './components/NextStepsStep';
 
 export default function App() {
-  const [step, setStep]           = useState('upload');
-  const [lang, setLang]           = useState('en');
-  const [extracted, setExtracted] = useState(null);
-  const [jurisdiction, setJurisdiction] = useState(null);
-  const [intake, setIntake]       = useState(null);
-  const [cards, setCards]         = useState(null);
+  const [step, setStep]                   = useState('upload');
+  const [lang, setLang]                   = useState('en');
+  const [extracted, setExtracted]         = useState(null);
+  const [presetAnswers, setPresetAnswers] = useState(null); // from sample picker
+  const [jurisdiction, setJurisdiction]   = useState(null);
+  const [intake, setIntake]               = useState(null);
+  const [cards, setCards]                 = useState(null);
 
   function restart() {
     setStep('upload');
     setExtracted(null);
+    setPresetAnswers(null);
     setJurisdiction(null);
     setIntake(null);
     setCards(null);
   }
 
+  const langObj = getLang(lang);
+  const isRtl   = langObj?.rtl ?? false;
+
   return (
     <PhoneFrame>
       {/* ── App header ── */}
       <div className="sticky top-0 z-20 flex items-center justify-between px-5 py-4"
-           style={{ background: '#153E80' }}>
-        {/* Brand */}
+           style={{ background: '#153E80' }}
+           dir="ltr">   {/* header always LTR */}
         <div className="flex items-center gap-2.5">
           <div className="w-8 h-8 rounded-lg flex items-center justify-center"
                style={{ background: 'rgba(255,255,255,0.15)' }}>
@@ -41,37 +48,45 @@ export default function App() {
             <p className="text-xs leading-none" style={{ color: 'rgba(255,255,255,0.55)' }}>Know your rights</p>
           </div>
         </div>
-
-        {/* Language toggle */}
-        <button
-          onClick={() => setLang(l => l === 'en' ? 'hi' : 'en')}
-          className="flex items-center gap-1.5 text-sm font-semibold px-3 py-2 rounded-xl transition-colors"
-          style={{ background: 'rgba(255,255,255,0.12)', color: 'white' }}
-        >
-          <span className="text-base">{lang === 'en' ? '🇬🇧' : '🇮🇳'}</span>
-          <span>{lang === 'en' ? 'EN' : 'हि'}</span>
-        </button>
+        <LanguagePicker currentCode={lang} onChange={setLang} />
       </div>
 
       {/* ── Stepper ── */}
       <Stepper current={step} />
 
-      {/* ── Disclaimer banner ── */}
+      {/* ── Disclaimer ── */}
       <div className="px-4 py-2 text-center text-xs font-medium border-b"
            style={{ background: '#FFFBF0', color: '#9C6300', borderColor: '#FEF3D6' }}>
         Fineprint explains and flags. It never files for you.
       </div>
 
-      {/* ── Steps ── */}
-      <div className="fade-in" key={step}>
+      {/* ── Step content — RTL wrapper for Arabic & Urdu ── */}
+      <div className="fade-in" key={step} dir={isRtl ? 'rtl' : 'ltr'}>
         {step === 'upload' && (
-          <UploadStep onExtracted={data => { setExtracted(data); setStep('detect'); }} />
+          <UploadStep
+            onExtracted={(data, sampleAnswers) => {
+              setExtracted(data);
+              setPresetAnswers(sampleAnswers || null);
+              setStep('review');
+            }}
+          />
         )}
-        {step === 'detect' && extracted && (
-          <DetectStep extracted={extracted} onDetected={data => { setJurisdiction(data); setStep('intake'); }} />
+        {step === 'review' && extracted && (
+          <ReviewStep
+            extracted={extracted}
+            onReviewed={(editedExtracted, editedJurisdiction) => {
+              setExtracted(editedExtracted);
+              setJurisdiction(editedJurisdiction);
+              setStep('intake');
+            }}
+          />
         )}
         {step === 'intake' && extracted && jurisdiction && (
-          <IntakeStep extracted={extracted} onIntakeComplete={data => { setIntake(data); setStep('results'); }} />
+          <IntakeStep
+            extracted={extracted}
+            presetAnswers={presetAnswers}
+            onIntakeComplete={data => { setIntake(data); setStep('results'); }}
+          />
         )}
         {step === 'results' && extracted && intake && jurisdiction && (
           <ResultsStep

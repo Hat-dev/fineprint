@@ -13,27 +13,33 @@ async function post(path, body) {
   return res.json();
 }
 
-export function extractContract(imageBase64, mediaType = 'image/jpeg') {
-  return post('/extract', { image: imageBase64, mediaType });
+async function get(path) {
+  const res = await fetch(`${BASE}${path}`);
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.json();
 }
 
-export function detectJurisdiction(extracted) {
-  return post('/jurisdiction', { extracted });
-}
+export const extractContract   = (image, mediaType = 'image/jpeg') =>
+  post('/extract', { image, mediaType });
 
-export function processIntake(answers) {
-  return post('/intake', { answers });
-}
+export const detectJurisdiction = (extracted) =>
+  post('/jurisdiction', { extracted });
 
-export function getEligibility(extracted, intake, jurisdiction) {
-  return post('/eligibility', {
-    extracted,
-    intake,
-    jurisdiction,
+export const processIntake = (answers) =>
+  post('/intake', { answers });
+
+export const getEligibility = (extracted, intake, jurisdiction) =>
+  post('/eligibility', {
+    extracted, intake, jurisdiction,
     today: new Date().toISOString().slice(0, 10),
   });
-}
 
-export function translateText(text, targetLanguage) {
-  return post('/translate', { text, targetLanguage });
-}
+// Translate a single string → { translated: string }
+export const translateText = (text, targetLanguage, preserveTerms = []) =>
+  post('/translate', { text, targetLanguage, preserveTerms });
+
+// Translate multiple strings in one call → { translated: string[] }
+export const translateBatch = (items, targetLanguage, preserveTerms = []) =>
+  post('/translate', { items, targetLanguage, preserveTerms });
+
+export const getSamples = () => get('/samples');

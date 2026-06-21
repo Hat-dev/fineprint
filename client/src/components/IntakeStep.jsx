@@ -21,9 +21,10 @@ const QUESTIONS = [
   },
 ];
 
-export default function IntakeStep({ extracted, onIntakeComplete }) {
-  const [step, setStep]     = useState(0);
-  const [answers, setAnswers] = useState(['', '', '']);
+export default function IntakeStep({ extracted, presetAnswers, onIntakeComplete }) {
+  const [step, setStep]       = useState(0);
+  // Pre-fill from sample picker if provided; still fully editable
+  const [answers, setAnswers] = useState(presetAnswers || ['', '', '']);
   const [status, setStatus] = useState(null);
   const [statusDone, setStatusDone] = useState(false);
   const [error, setError]   = useState(null);
@@ -59,6 +60,17 @@ export default function IntakeStep({ extracted, onIntakeComplete }) {
           Speak or type — your own words, no legal knowledge needed.
         </p>
       </div>
+
+      {/* Pre-filled note */}
+      {presetAnswers && (
+        <div className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm"
+             style={{ background: '#EBF2FC', border: '1px solid #CFDDF8' }}>
+          <span>ℹ️</span>
+          <span style={{ color: '#1B4F9E' }}>
+            Answers pre-filled from the sample. Change any answer that doesn't match your situation.
+          </span>
+        </div>
+      )}
 
       {/* Contract summary reminder */}
       <div className="card">

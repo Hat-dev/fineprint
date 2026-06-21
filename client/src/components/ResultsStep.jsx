@@ -1,16 +1,43 @@
 import { useEffect, useState } from 'react';
-import { getEligibility, translateText } from '../services/api';
+import { getEligibility, translateBatch } from '../services/api';
+import { getLang } from '../constants/languages';
 import ResultCard from './ResultCard';
 import StatusLine from './StatusLine';
 
-export default function ResultsStep({ extracted, intake, jurisdiction, lang, onDone }) {
-  const [status, setStatus]         = useState(`Checking ${jurisdiction?.country || 'your country'} rules…`);
-  const [statusDone, setStatusDone] = useState(false);
-  const [cards, setCards]           = useState(null);
-  const [error, setError]           = useState(null);
-  const [citationModal, setCitationModal] = useState(null);
-  const [translating, setTranslating]     = useState(false);
+// Official names that must stay verbatim in any translation
+const ALWAYS_PRESERVE = ['ILOE', 'MOHRE', 'WPS', 'Wage Protection System'];
 
+function collectTranslatables(card) {
+  // Returns array of texts to translate for this card (in fixed order)
+  return [
+    card.plain_reasoning,
+    card.action || '',
+    card.conflict_flag?.description || '',
+    card.conflict_flag?.deadline_note || '',
+  ];
+}
+
+function applyTranslations(card, translated) {
+  return {
+    ...card,
+    _t: {
+      reasoning: translated[0] || card.plain_reasoning,
+      action:    translated[1] || card.action,
+      flagDesc:  translated[2] || card.conflict_flag?.description,
+      flagNote:  translated[3] || card.conflict_flag?.deadline_note,
+    },
+  };
+}
+
+export default function ResultsStep({ extracted, intake, jurisdiction, lang, onDone }) {
+  const [status, setStatus]               = useState(`Checking ${jurisdiction?.country || 'your country'} rules…`);
+  const [statusDone, setStatusDone]       = useState(false);
+  const [cards, setCards]                 = useState(null);
+  const [error, setError]                 = useState(null);
+  const [translating, setTranslating]     = useState(false);
+  const [citationModal, setCitationModal] = useState(null);
+
+  // Fetch eligibility on mount
   useEffect(() => {
     getEligibility(extracted, intake, jurisdiction)
       .then(({ cards: raw }) => {
@@ -21,26 +48,52 @@ export default function ResultsStep({ extracted, intake, jurisdiction, lang, onD
       .catch(e => { setStatus(null); setError(e.message); });
   }, []);
 
+  // Translate when language changes to non-English
   useEffect(() => {
     if (!cards || lang === 'en') return;
+    const langObj = getLang(lang);
+    if (!langObj || langObj.code === 'en') return;
+
     setTranslating(true);
-    Promise.all(
-      cards.map(async card => {
-        if (card._translated_reasoning) return card;
-        try {
-          const langName = lang === 'hi' ? 'Hindi' : lang;
-          const { translated } = await translateText(card.plain_reasoning, langName);
-          return { ...card, _translated_reasoning: translated };
-        } catch { return card; }
+    const needsTranslation = cards.filter(c => !c[`_t_${lang}`]);
+    if (!needsTranslation.length) { setTranslating(false); return; }
+
+    // Collect all texts for all cards into one batch call
+    const preserveTerms = [
+      ...ALWAYS_PRESERVE,
+      ...cards.map(c => c.program),  // keep official program names verbatim
+    ].filter(Boolean);
+
+    const allItems = needsTranslation.flatMap(collectTranslatables);
+
+    translateBatch(allItems, langObj.apiName, preserveTerms)
+      .then(({ translated }) => {
+        let idx = 0;
+        const updated = cards.map(card => {
+          if (card[`_t_${lang}`]) return card; // already done
+          const chunk = translated.slice(idx, idx + 4);
+          idx += 4;
+          return {
+            ...applyTranslations(card, chunk),
+            [`_t_${lang}`]: true,
+          };
+        });
+        setCards(updated);
+        setTranslating(false);
       })
-    ).then(updated => { setCards(updated); setTranslating(false); });
+      .catch(() => setTranslating(false));
   }, [lang, cards?.length]);
+
+  // When language switches back to English, clear _t so English text shows
+  useEffect(() => {
+    if (!cards || lang !== 'en') return;
+    setCards(prev => prev?.map(c => ({ ...c, _t: null })));
+  }, [lang]);
 
   const conflictCards = cards?.filter(c => c.conflict_flag);
 
   return (
     <div className="p-5 space-y-5">
-      {/* Heading */}
       <div>
         <h1 className="text-2xl font-bold" style={{ color: '#1B1F2A' }}>What you may be owed</h1>
         <p className="mt-1 text-base" style={{ color: '#6B6860' }}>
@@ -54,10 +107,9 @@ export default function ResultsStep({ extracted, intake, jurisdiction, lang, onD
         <div className="p-4 rounded-2xl text-sm" style={{ background: '#FDE8E8', color: '#9C1917' }}>{error}</div>
       )}
 
-      {/* Conflict summary — prominent banner */}
+      {/* Conflict summary banner */}
       {conflictCards?.length > 0 && (
-        <div className="rounded-2xl px-5 py-4 space-y-1.5"
-             style={{ background: '#9C1917', border: '1px solid #7B1413' }}>
+        <div className="rounded-2xl px-5 py-4 space-y-1.5" style={{ background: '#9C1917' }}>
           <p className="font-bold text-white text-base">⚠ Important conflict detected</p>
           <p className="text-sm" style={{ color: 'rgba(255,255,255,0.8)' }}>
             Your termination letter says one thing. What you told us says another.
@@ -66,7 +118,6 @@ export default function ResultsStep({ extracted, intake, jurisdiction, lang, onD
         </div>
       )}
 
-      {/* Result cards */}
       {cards && (
         <div className="space-y-4">
           {cards.map((card, i) => (
@@ -77,13 +128,12 @@ export default function ResultsStep({ extracted, intake, jurisdiction, lang, onD
 
       {cards && (
         <>
-          {/* Disclaimer */}
           <div className="flex items-start gap-3 px-4 py-3 rounded-2xl"
                style={{ background: '#FEF3D6', border: '1px solid #FDD896' }}>
             <span className="text-base shrink-0">ℹ️</span>
             <p className="text-sm" style={{ color: '#7A4D00' }}>
               <strong>Fineprint explains and flags. It never files for you.</strong>{' '}
-              These are possibilities under the law — not legal advice. Get free legal aid for your specific case.
+              These are possibilities under the law — not legal advice.
             </p>
           </div>
           <button className="btn-primary" onClick={() => onDone(cards)}>
@@ -97,7 +147,7 @@ export default function ResultsStep({ extracted, intake, jurisdiction, lang, onD
         <div className="fixed inset-0 z-50 flex items-end md:items-center justify-center p-4"
              style={{ background: 'rgba(0,0,0,0.45)' }}
              onClick={() => setCitationModal(null)}>
-          <div className="bg-white rounded-3xl p-6 max-w-sm w-full space-y-4 shadow-2xl"
+          <div className="bg-white rounded-3xl p-6 max-w-sm w-full shadow-2xl space-y-4"
                onClick={e => e.stopPropagation()}>
             <div className="flex items-center justify-between">
               <p className="font-bold" style={{ color: '#1B1F2A' }}>Legal source</p>
@@ -111,7 +161,7 @@ export default function ResultsStep({ extracted, intake, jurisdiction, lang, onD
               {citationModal.citation}
             </p>
             <p className="text-xs" style={{ color: '#ADA8A0' }}>
-              This is the exact legal provision governing eligibility for this program.
+              The exact legal provision governing eligibility for this program.
             </p>
           </div>
         </div>
