@@ -1,0 +1,43 @@
+{
+  "jurisdiction": "Gulf State — Emirates (Mainland)",
+  "notes": "Rules modelled on a real Gulf-state labour system. Rename file and update jurisdiction for any country.",
+  "last_updated": "2025-01-01",
+  "programs": [
+    {
+      "id": "job_loss_insurance",
+      "name": "Involuntary Loss of Employment (ILOE) Insurance",
+      "plain_rule": "If you were enrolled in the ILOE scheme for at least 12 consecutive months, your salary was paid through the official bank wage protection system, and you were terminated without cause (not resignation, not disciplinary dismissal), you may claim 60% of your average basic salary from the last 6 months. This is paid for up to 3 months. You must file within 30 days of your termination date. Domestic workers and temporary workers are not covered by this scheme.",
+      "eligibility_logic": "enrolled_months >= 12 AND salary_via_official_wps == true AND exit_reason NOT IN ['voluntary_resignation','disciplinary_dismissal'] AND worker_type NOT IN worker_type_exclusions AND filed_within_30_days == true",
+      "worker_type_exclusions": ["domestic_worker", "temporary_worker", "part_time_under_threshold"],
+      "benefit_formula": "60% of average basic salary (last 6 months), paid for up to 3 months",
+      "deadline_days": 30,
+      "deadline_description": "30 days from the date of termination",
+      "official_channel": "ILOE online portal (iloe.gov.ae) or MOHRE service centres — free to file",
+      "citation": "Federal Decree-Law No. 33 of 2021, Article 31; ILOE Scheme Regulation, 2022"
+    },
+    {
+      "id": "severance_pay",
+      "name": "End of Service Gratuity",
+      "plain_rule": "If you have worked for at least one year without a break, you are owed a gratuity payment when your employment ends. For the first 5 years of service, the rate is 21 working days of your basic daily pay per year. After 5 full years, the rate increases to 30 working days per year. If you resigned voluntarily before completing 5 years, the law reduces your gratuity: between 1 and 3 years you receive one-third of the full amount, and between 3 and 5 years you receive two-thirds. If you were dismissed by your employer without a serious reason, you receive the full gratuity with no reduction.",
+      "eligibility_logic": "service_years >= 1; gratuity_days = 21 * min(service_years, 5) + 30 * max(service_years - 5, 0); if resigned AND service_years < 3: multiply by 1/3; if resigned AND 3 <= service_years < 5: multiply by 2/3; if dismissed_without_cause: full amount",
+      "worker_type_exclusions": [],
+      "benefit_formula": "21 working days basic pay per year (years 1–5), then 30 days per year; resignation reduction may apply",
+      "deadline_days": null,
+      "deadline_description": "No fixed deadline — due at end of employment; dispute within 2 years if not paid",
+      "official_channel": "Request from employer HR; if refused, file MOHRE dispute — free of charge",
+      "citation": "Federal Decree-Law No. 33 of 2021, Article 51"
+    },
+    {
+      "id": "labour_dispute",
+      "name": "Free Labour Dispute Complaint",
+      "plain_rule": "Any worker whose employment contract or legal rights have been violated may file a no-cost complaint with the Ministry of Human Resources and Emiratisation (MOHRE). Charging a worker a recruitment fee is explicitly prohibited by law — it is an illegal practice, and you can file a complaint to recover that money. MOHRE will mediate first. If no agreement is reached, your case is referred to the Labour Court at no filing cost to you.",
+      "eligibility_logic": "any contract_violation == true, including: recruitment_fee_charged == true OR wages_unpaid == true OR contract_terms_violated == true",
+      "worker_type_exclusions": [],
+      "benefit_formula": "Free enforcement of rights; may recover illegally charged fees; no financial formula",
+      "deadline_days": 730,
+      "deadline_description": "File within 2 years of the incident",
+      "official_channel": "MOHRE app, mohre.gov.ae, or in-person MOHRE service centres — completely free",
+      "citation": "Federal Decree-Law No. 33 of 2021, Article 60; Cabinet Decision No. 1 of 2022 (prohibition on charging recruitment fees to workers)"
+    }
+  ]
+}

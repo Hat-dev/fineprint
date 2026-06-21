@@ -1,0 +1,122 @@
+<svg width="794" height="1200" viewBox="0 0 794 1200" xmlns="http://www.w3.org/2000/svg">
+  <rect width="794" height="1200" fill="white"/>
+
+  <!-- Left margin rule -->
+  <rect x="60" y="0" width="2" height="1200" fill="#e5e7eb"/>
+
+  <!-- Company header block -->
+  <rect x="0" y="0" width="794" height="90" fill="#0f766e"/>
+  <text x="80" y="38" font-family="Arial, sans-serif" font-size="22" font-weight="bold" fill="white">MERIDIAN GULF TRADING LLC</text>
+  <text x="80" y="60" font-family="Arial, sans-serif" font-size="11" fill="#99f6e4">Department of Economic Development License: DED-2019-4523711</text>
+  <text x="80" y="76" font-family="Arial, sans-serif" font-size="11" fill="#99f6e4">Deira, Dubai, United Arab Emirates  |  Tel: +971 4 234 5678  |  info@meridiangulf.ae</text>
+
+  <!-- Document title -->
+  <text x="397" y="130" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#111827" text-anchor="middle">EMPLOYMENT CONTRACT</text>
+  <line x1="80" y1="140" x2="714" y2="140" stroke="#d1d5db" stroke-width="1"/>
+
+  <!-- Preamble -->
+  <text x="80" y="168" font-family="Arial, sans-serif" font-size="11" fill="#374151">This Employment Contract ("Contract") is entered into on 15 June 2023 between:</text>
+
+  <!-- Employer block -->
+  <text x="80" y="196" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#111827">EMPLOYER:</text>
+  <text x="180" y="196" font-family="Arial, sans-serif" font-size="11" fill="#374151">Meridian Gulf Trading LLC</text>
+  <text x="180" y="212" font-family="Arial, sans-serif" font-size="11" fill="#374151">Licensed by the Dubai Department of Economic Development</text>
+  <text x="180" y="228" font-family="Arial, sans-serif" font-size="11" fill="#374151">License No.: DED-2019-4523711 | Mainland — Dubai</text>
+
+  <!-- Employee block -->
+  <text x="80" y="256" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#111827">EMPLOYEE:</text>
+  <text x="180" y="256" font-family="Arial, sans-serif" font-size="11" fill="#374151">Rajan Kumar (Passport No.: Z4481029)</text>
+  <text x="180" y="272" font-family="Arial, sans-serif" font-size="11" fill="#374151">Nationality: Indian</text>
+
+  <!-- Section: Position and Terms -->
+  <rect x="80" y="296" width="634" height="22" fill="#f0fdfa" rx="3"/>
+  <text x="90" y="312" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#0f766e">POSITION AND TERMS OF EMPLOYMENT</text>
+
+  <!-- Terms table -->
+  <text x="80" y="338" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#111827">Position:</text>
+  <text x="260" y="338" font-family="Arial, sans-serif" font-size="11" fill="#374151">Warehouse Operative</text>
+
+  <text x="80" y="356" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#111827">Department:</text>
+  <text x="260" y="356" font-family="Arial, sans-serif" font-size="11" fill="#374151">Logistics and Operations</text>
+
+  <text x="80" y="374" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#111827">Contract Type:</text>
+  <text x="260" y="374" font-family="Arial, sans-serif" font-size="11" fill="#374151">Limited Duration (2 Years)</text>
+
+  <text x="80" y="392" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#111827">Start Date:</text>
+  <text x="260" y="392" font-family="Arial, sans-serif" font-size="11" fill="#374151">15 June 2023</text>
+
+  <text x="80" y="410" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#111827">Expected End Date:</text>
+  <text x="260" y="410" font-family="Arial, sans-serif" font-size="11" fill="#374151">14 June 2025</text>
+
+  <text x="80" y="428" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#111827">Basic Salary:</text>
+  <text x="260" y="428" font-family="Arial, sans-serif" font-size="11" fill="#374151">AED 2,000 (Two Thousand UAE Dirhams) per month</text>
+
+  <text x="80" y="446" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#111827">Notice Period:</text>
+  <text x="260" y="446" font-family="Arial, sans-serif" font-size="11" fill="#374151">30 (thirty) calendar days</text>
+
+  <text x="80" y="464" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#111827">Working Hours:</text>
+  <text x="260" y="464" font-family="Arial, sans-serif" font-size="11" fill="#374151">48 hours per week, 8 hours per day</text>
+
+  <!-- Section: Governing Law -->
+  <rect x="80" y="488" width="634" height="22" fill="#f0fdfa" rx="3"/>
+  <text x="90" y="504" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#0f766e">GOVERNING LAW</text>
+
+  <text x="80" y="528" font-family="Arial, sans-serif" font-size="11" fill="#374151">This Contract is governed by Federal Decree-Law No. 33 of 2021 on the Regulation of Labour</text>
+  <text x="80" y="544" font-family="Arial, sans-serif" font-size="11" fill="#374151">Relations in the UAE and its executive regulations. All disputes shall first be referred to the</text>
+  <text x="80" y="560" font-family="Arial, sans-serif" font-size="11" fill="#374151">Ministry of Human Resources and Emiratisation (MOHRE) for mediation. If unresolved, disputes</text>
+  <text x="80" y="576" font-family="Arial, sans-serif" font-size="11" fill="#374151">shall be heard by the competent Labour Court in Dubai.</text>
+
+  <!-- Section: Wage Protection -->
+  <rect x="80" y="600" width="634" height="22" fill="#f0fdfa" rx="3"/>
+  <text x="90" y="616" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#0f766e">WAGE PROTECTION</text>
+
+  <text x="80" y="640" font-family="Arial, sans-serif" font-size="11" fill="#374151">The Employee's basic salary shall be paid monthly through the UAE Wage Protection System</text>
+  <text x="80" y="656" font-family="Arial, sans-serif" font-size="11" fill="#374151">(WPS) into the Employee's designated bank account, no later than the last day of each month.</text>
+
+  <!-- Signatures -->
+  <line x1="80" y1="690" x2="340" y2="690" stroke="#9ca3af" stroke-width="1"/>
+  <line x1="460" y1="690" x2="714" y2="690" stroke="#9ca3af" stroke-width="1"/>
+  <text x="80" y="706" font-family="Arial, sans-serif" font-size="10" fill="#6b7280">Employer Representative</text>
+  <text x="460" y="706" font-family="Arial, sans-serif" font-size="10" fill="#6b7280">Employee Signature / Date: 15 June 2023</text>
+  <text x="80" y="720" font-family="Arial, sans-serif" font-size="10" fill="#6b7280">HR Director, Meridian Gulf Trading LLC</text>
+
+  <!-- Divider -->
+  <line x1="80" y1="748" x2="714" y2="748" stroke="#d1d5db" stroke-width="2" stroke-dasharray="6,3"/>
+  <text x="397" y="770" font-family="Arial, sans-serif" font-size="10" fill="#9ca3af" text-anchor="middle">— TERMINATION NOTICE — attached below —</text>
+
+  <!-- Termination notice header -->
+  <rect x="0" y="784" width="794" height="50" fill="#fef2f2"/>
+  <text x="80" y="808" font-family="Arial, sans-serif" font-size="15" font-weight="bold" fill="#991b1b">NOTICE OF EMPLOYMENT TERMINATION</text>
+  <text x="80" y="826" font-family="Arial, sans-serif" font-size="11" fill="#b91c1c">Meridian Gulf Trading LLC — Human Resources Department</text>
+
+  <!-- Termination details -->
+  <text x="80" y="858" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#111827">Date:</text>
+  <text x="160" y="858" font-family="Arial, sans-serif" font-size="11" fill="#374151">22 May 2026</text>
+
+  <text x="80" y="876" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#111827">To:</text>
+  <text x="160" y="876" font-family="Arial, sans-serif" font-size="11" fill="#374151">Rajan Kumar</text>
+
+  <text x="80" y="894" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#111827">Re:</text>
+  <text x="160" y="894" font-family="Arial, sans-serif" font-size="11" fill="#374151">Termination of Employment — Effective 21 June 2026</text>
+
+  <text x="80" y="922" font-family="Arial, sans-serif" font-size="11" fill="#374151">Dear Rajan Kumar,</text>
+  <text x="80" y="942" font-family="Arial, sans-serif" font-size="11" fill="#374151">We write to formally notify you that your employment with Meridian Gulf Trading LLC</text>
+  <text x="80" y="958" font-family="Arial, sans-serif" font-size="11" fill="#374151">will be terminated effective 21 June 2026, in accordance with Article 7 of your contract</text>
+  <text x="80" y="974" font-family="Arial, sans-serif" font-size="11" fill="#374151">and the 30-day notice period.</text>
+
+  <text x="80" y="1002" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#111827">Reason for Separation:</text>
+  <text x="260" y="1002" font-family="Arial, sans-serif" font-size="11" fill="#374151">Voluntary Resignation</text>
+
+  <text x="80" y="1030" font-family="Arial, sans-serif" font-size="11" fill="#374151">Please collect your final settlement documents from HR by 21 June 2026.</text>
+  <text x="80" y="1046" font-family="Arial, sans-serif" font-size="11" fill="#374151">Your end-of-service gratuity will be processed in accordance with applicable UAE labour law.</text>
+
+  <text x="80" y="1082" font-family="Arial, sans-serif" font-size="11" fill="#374151">Regards,</text>
+  <text x="80" y="1098" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#374151">Human Resources Department</text>
+  <text x="80" y="1114" font-family="Arial, sans-serif" font-size="11" fill="#374151">Meridian Gulf Trading LLC</text>
+  <line x1="80" y1="1140" x2="300" y2="1140" stroke="#9ca3af" stroke-width="1"/>
+  <text x="80" y="1154" font-family="Arial, sans-serif" font-size="10" fill="#6b7280">Authorised Signatory — HR Director</text>
+
+  <!-- Footer -->
+  <rect x="0" y="1175" width="794" height="25" fill="#f9fafb"/>
+  <text x="397" y="1191" font-family="Arial, sans-serif" font-size="9" fill="#9ca3af" text-anchor="middle">CONFIDENTIAL — Meridian Gulf Trading LLC | DED-2019-4523711 | Page 1 of 1</text>
+</svg>
