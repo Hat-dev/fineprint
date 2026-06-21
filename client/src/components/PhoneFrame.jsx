@@ -1,26 +1,54 @@
 export default function PhoneFrame({ children }) {
   return (
-    <div className="min-h-screen bg-slate-200 flex items-start md:items-center justify-center md:py-8 md:px-4">
-      {/* Desktop: phone chrome */}
-      <div className="w-full md:w-[393px] md:rounded-[50px] md:bg-[#1a1a1a] md:shadow-2xl md:p-3 md:ring-1 md:ring-white/10">
-        {/* Status bar (desktop only) */}
-        <div className="hidden md:flex items-center justify-between px-6 py-2 text-white">
-          <span className="text-xs font-semibold tracking-wide">9:41</span>
-          <div className="w-28 h-7 bg-[#1a1a1a] rounded-full border border-white/10" />
-          <div className="flex items-center gap-1 text-white/80">
-            <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M1.5 8.5a13 13 0 0121 0M5.5 12.5a9 9 0 0113 0M9.5 16.5a5 5 0 015 0M12 20h.01" stroke="currentColor" strokeWidth="2" strokeLinecap="round" fill="none"/>
+    /* Page background — warm off-white */
+    <div className="min-h-screen flex items-start md:items-center justify-center md:py-10 md:px-6"
+         style={{ background: '#F4F1EC' }}>
+
+      {/* Phone shell — charcoal bezel, desktop only */}
+      <div
+        className="w-full flex flex-col
+                   md:w-[393px] md:rounded-[52px] md:shadow-2xl md:ring-1 md:ring-white/10"
+        style={{ background: '#1C1C1E' }}
+      >
+
+        {/* Status bar — desktop only */}
+        <div className="hidden md:flex items-center justify-between px-8 pt-5 pb-1 select-none">
+          <span className="text-white/90 text-sm font-semibold tracking-wide">9:41</span>
+          {/* Dynamic island */}
+          <div className="w-[120px] h-[34px] rounded-full"
+               style={{ background: '#000' }} />
+          {/* System icons */}
+          <div className="flex items-center gap-1.5">
+            {/* Signal */}
+            <svg className="w-4 h-3 text-white/85" viewBox="0 0 17 12" fill="currentColor">
+              <rect x="0"  y="9" width="3" height="3" rx="0.5"/>
+              <rect x="4"  y="6" width="3" height="6" rx="0.5"/>
+              <rect x="8"  y="3" width="3" height="9" rx="0.5"/>
+              <rect x="12" y="0" width="3" height="12" rx="0.5" opacity="0.3"/>
             </svg>
-            <svg className="w-5 h-3" viewBox="0 0 20 12" fill="currentColor">
-              <rect x="0" y="2" width="15" height="8" rx="2" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-              <path d="M16 4.5v3a1.5 1.5 0 000-3z"/>
-              <rect x="1.5" y="3.5" width="10" height="5" rx="1" fill="currentColor"/>
+            {/* Wifi */}
+            <svg className="w-4 h-3 text-white/85" viewBox="0 0 20 14" fill="none">
+              <path d="M1 4.5a13 13 0 0118 0" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" opacity="0.3"/>
+              <path d="M4 8a8 8 0 0112 0"     stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
+              <path d="M7.5 11.5a4 4 0 015 0" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
+              <circle cx="10" cy="14" r="1.2" fill="currentColor"/>
+            </svg>
+            {/* Battery */}
+            <svg className="w-6 h-3 text-white/85" viewBox="0 0 24 12" fill="none">
+              <rect x="0.5" y="0.5" width="20" height="11" rx="2.5" stroke="currentColor" strokeWidth="1"/>
+              <rect x="22" y="3.5" width="2" height="5" rx="1" fill="currentColor" opacity="0.4"/>
+              <rect x="2" y="2" width="14" height="8" rx="1.5" fill="currentColor"/>
             </svg>
           </div>
         </div>
+
         {/* Screen */}
-        <div className="bg-white md:rounded-[38px] overflow-hidden md:h-[780px] flex flex-col min-h-screen md:min-h-0">
-          <div className="flex-1 overflow-y-auto">
+        <div
+          className="flex-1 flex flex-col bg-white overflow-hidden
+                     min-h-screen md:min-h-0 md:h-[780px]
+                     md:rounded-[42px]"
+        >
+          <div className="flex-1 overflow-y-auto overscroll-contain">
             {children}
           </div>
         </div>

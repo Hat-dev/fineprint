@@ -1,101 +1,117 @@
 import DeadlineCountdown from './DeadlineCountdown';
 
-function parseDeadlineDate(card) {
-  if (!card.deadline) return null;
-  return new Date(card.deadline);
+function parseDate(card) {
+  return card.deadline ? new Date(card.deadline) : null;
 }
 
 export default function NextStepsStep({ cards, jurisdiction, onRestart }) {
-  // Sort by deadline urgency (nulls last)
-  const sorted = [...(cards || [])].sort((a, b) => {
-    const da = parseDeadlineDate(a);
-    const db = parseDeadlineDate(b);
-    if (!da && !db) return 0;
-    if (!da) return 1;
-    if (!db) return -1;
-    return da - db;
-  });
-
-  const actionable = sorted.filter((c) => c.status !== 'likely_not');
+  const actionable = [...(cards || [])]
+    .filter(c => c.status !== 'likely_not')
+    .sort((a, b) => {
+      const da = parseDate(a), db = parseDate(b);
+      if (!da && !db) return 0;
+      if (!da) return 1; if (!db) return -1;
+      return da - db;
+    });
 
   return (
-    <div className="p-5 space-y-5 pb-8">
+    <div className="p-5 space-y-5 pb-10">
+      {/* Heading */}
       <div>
-        <h1 className="text-2xl font-bold text-gray-900">Your action plan</h1>
-        <p className="text-gray-500 mt-1 text-base">Ordered by deadline — most urgent first.</p>
+        <h1 className="text-2xl font-bold" style={{ color: '#1B1F2A' }}>Your action plan</h1>
+        <p className="mt-1 text-base" style={{ color: '#6B6860' }}>
+          Most urgent first. Act before deadlines pass.
+        </p>
       </div>
 
-      <div className="space-y-4">
-        {actionable.map((card, i) => {
-          const dl = parseDeadlineDate(card);
-          return (
-            <div key={i} className="card space-y-3">
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <span className="text-xs font-bold text-brand-600 uppercase tracking-wide">Step {i + 1}</span>
-                  <p className="font-bold text-gray-900 text-base mt-0.5">{card.program}</p>
-                </div>
-                {dl && <DeadlineCountdown deadline={card.deadline} />}
+      {/* Step cards */}
+      {actionable.map((card, i) => (
+        <div key={i} className="card space-y-4">
+          {/* Step header */}
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 rounded-full flex items-center justify-center font-bold text-sm shrink-0"
+                   style={{ background: '#EBF2FC', color: '#1B4F9E' }}>
+                {i + 1}
               </div>
-
-              {card.conflict_flag && (
-                <div className="bg-red-50 border border-red-200 rounded-xl p-3 text-sm text-red-700">
-                  <strong>⚠️ Conflict:</strong> {card.conflict_flag.description}
-                  <br />{card.conflict_flag.deadline_note}
-                </div>
-              )}
-
-              <div className="bg-brand-50 rounded-xl p-3">
-                <p className="text-sm font-semibold text-brand-800 mb-1">Action</p>
-                <p className="text-sm text-brand-700">{card.action}</p>
-              </div>
-
-              {card.computed_amount && (
-                <div className="flex items-center justify-between bg-gray-50 rounded-xl px-4 py-2">
-                  <span className="text-sm text-gray-500">Estimated amount</span>
-                  <span className="font-bold text-gray-900">{card.computed_amount}</span>
-                </div>
-              )}
-
-              <div className="text-xs text-gray-400">
-                <span className="font-medium text-gray-600">Where: </span>
-                {/* Corpus official channel is in jurisdiction — we surface it from the card citation */}
-                {card.citation}
-              </div>
-
-              {card.deadline && (
-                <p className="text-xs text-gray-500">
-                  Deadline: <strong>{card.deadline}</strong>
-                </p>
-              )}
+              <p className="font-bold" style={{ color: '#1B1F2A' }}>{card.program}</p>
             </div>
-          );
-        })}
-      </div>
+            {card.deadline && <DeadlineCountdown deadline={card.deadline} large />}
+          </div>
+
+          {/* Conflict flag */}
+          {card.conflict_flag && (
+            <div className="rounded-2xl p-4 space-y-1"
+                 style={{ background: '#FFF4F4', border: '1.5px solid #FBCECE' }}>
+              <p className="text-sm font-bold" style={{ color: '#C01E1C' }}>
+                ⚠ {card.conflict_flag.description}
+              </p>
+              <p className="text-sm" style={{ color: '#7B1413' }}>
+                {card.conflict_flag.deadline_note}
+              </p>
+            </div>
+          )}
+
+          {/* Action box */}
+          <div className="px-4 py-3 rounded-2xl" style={{ background: '#EBF2FC' }}>
+            <p className="field-label mb-1" style={{ color: '#2256B8' }}>What to do</p>
+            <p className="text-sm" style={{ color: '#0F2D5F' }}>{card.action}</p>
+          </div>
+
+          {/* Amount */}
+          {card.computed_amount && (
+            <div className="flex items-center justify-between px-4 py-3 rounded-2xl"
+                 style={{ background: '#F4F1EC', border: '1px solid #E6E1DA' }}>
+              <span className="text-sm" style={{ color: '#6B6860' }}>Estimated amount</span>
+              <span className="font-bold text-lg" style={{ color: '#1B1F2A' }}>
+                {card.computed_amount}
+              </span>
+            </div>
+          )}
+
+          {/* Citation */}
+          <p className="text-xs" style={{ color: '#ADA8A0' }}>
+            <span style={{ color: '#6B6860', fontWeight: 600 }}>Source: </span>{card.citation}
+          </p>
+          {card.deadline && (
+            <p className="text-xs" style={{ color: '#ADA8A0' }}>
+              Deadline: <strong style={{ color: '#6B6860' }}>{card.deadline}</strong>
+            </p>
+          )}
+        </div>
+      ))}
 
       {/* Free legal aid CTA */}
-      <div className="bg-brand-700 text-white rounded-2xl p-5 space-y-3">
-        <div className="text-2xl">⚖️</div>
-        <p className="font-bold text-lg">Connect me to free legal aid</p>
-        <p className="text-brand-100 text-sm">
-          MOHRE provides free mediation and dispute resolution. You can also contact ILO-linked worker support centres for confidential advice.
-        </p>
-        <a
-          href="https://mohre.gov.ae"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="block bg-white text-brand-700 font-bold text-center py-3 rounded-xl hover:bg-brand-50 transition-colors"
-        >
-          Open MOHRE portal →
-        </a>
+      <div className="rounded-3xl overflow-hidden" style={{ background: '#153E80' }}>
+        <div className="px-6 py-5 space-y-3">
+          <div className="text-3xl">⚖️</div>
+          <p className="font-bold text-xl text-white">Connect to free legal aid</p>
+          <p className="text-sm" style={{ color: 'rgba(255,255,255,0.72)' }}>
+            MOHRE provides free mediation and dispute resolution.
+            ILO-linked support centres offer confidential advice in multiple languages.
+          </p>
+          <a
+            href="https://mohre.gov.ae"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center justify-between px-5 py-3.5 rounded-2xl font-semibold text-base"
+            style={{ background: 'white', color: '#153E80' }}
+          >
+            Open MOHRE portal
+            <svg className="w-4 h-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2">
+              <path d="M3 8h10M9 4l4 4-4 4" strokeLinecap="round" strokeLinejoin="round"/>
+            </svg>
+          </a>
+        </div>
       </div>
 
-      {/* Persistent disclaimer */}
-      <div className="bg-gray-100 rounded-xl p-3 text-xs text-gray-500 text-center">
+      {/* Disclaimer */}
+      <div className="text-center text-xs py-3" style={{ color: '#ADA8A0' }}>
         Fineprint explains and flags. It never files for you.
       </div>
 
-      <button className="btn-secondary w-full" onClick={onRestart}>
+      {/* Restart */}
+      <button className="btn-secondary" onClick={onRestart}>
         ↩ Restart demo
       </button>
     </div>

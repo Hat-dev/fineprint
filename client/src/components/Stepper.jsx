@@ -1,41 +1,52 @@
 const STEPS = [
-  { id: 'upload', label: 'Upload' },
-  { id: 'detect', label: 'Detect' },
-  { id: 'intake', label: 'Your situation' },
-  { id: 'results', label: "What you're owed" },
-  { id: 'next_steps', label: 'Next steps' },
+  { id: 'upload',     short: 'Upload' },
+  { id: 'detect',     short: 'Detect' },
+  { id: 'intake',     short: 'Situation' },
+  { id: 'results',    short: 'Owed' },
+  { id: 'next_steps', short: 'Next steps' },
 ];
 
 export default function Stepper({ current }) {
-  const currentIdx = STEPS.findIndex((s) => s.id === current);
+  const ci = STEPS.findIndex(s => s.id === current);
   return (
-    <div className="px-4 py-3 bg-white border-b border-gray-100">
-      <div className="flex items-center gap-0">
+    <div className="bg-white border-b px-4 pt-3 pb-2.5" style={{ borderColor: '#E6E1DA' }}>
+      <div className="flex items-start">
         {STEPS.map((step, i) => {
-          const done = i < currentIdx;
-          const active = i === currentIdx;
+          const done   = i < ci;
+          const active = i === ci;
           return (
-            <div key={step.id} className="flex items-center flex-1 min-w-0">
-              <div className="flex flex-col items-center flex-1 min-w-0">
-                <div
-                  className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shrink-0 transition-colors
-                    ${done ? 'bg-brand-600 text-white' : active ? 'bg-brand-700 text-white ring-2 ring-brand-200' : 'bg-gray-200 text-gray-400'}`}
+            <div key={step.id} className="flex items-start flex-1 min-w-0">
+              {/* Circle + label */}
+              <div className="flex flex-col items-center flex-1 min-w-0 gap-1">
+                <div className={`
+                  w-6 h-6 rounded-full flex items-center justify-center
+                  text-[11px] font-bold shrink-0 transition-colors
+                  ${done   ? 'bg-trust-700 text-white'
+                  : active ? 'bg-trust-700 text-white ring-4 ring-trust-100'
+                           : 'bg-warm-200 text-warm-400'}`}
+                  style={!done && !active ? { color: '#ADA8A0' } : undefined}
                 >
                   {done ? (
-                    <svg className="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor">
-                      <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd"/>
+                    <svg className="w-3 h-3" viewBox="0 0 12 10" fill="none">
+                      <path d="M1 5l3.5 3.5L11 1" stroke="white" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
                     </svg>
-                  ) : (
-                    i + 1
-                  )}
+                  ) : i + 1}
                 </div>
-                <span className={`text-[10px] mt-1 text-center leading-tight truncate w-full px-0.5
-                  ${active ? 'text-brand-700 font-semibold' : done ? 'text-brand-600' : 'text-gray-400'}`}>
-                  {step.label}
+                <span className={`
+                  text-[10px] text-center leading-tight w-full px-0.5 truncate
+                  ${active ? 'font-semibold text-trust-800'
+                  : done   ? 'text-trust-600'
+                           : 'text-warm-400'}`}
+                  style={!done && !active ? { color: '#ADA8A0' } : undefined}
+                >
+                  {step.short}
                 </span>
               </div>
+
+              {/* Connector line */}
               {i < STEPS.length - 1 && (
-                <div className={`h-0.5 flex-1 mx-1 rounded transition-colors ${done ? 'bg-brand-500' : 'bg-gray-200'}`} />
+                <div className="mt-3 h-px flex-1 mx-1 rounded-full transition-colors"
+                     style={{ background: done ? '#1B4F9E' : '#E6E1DA' }} />
               )}
             </div>
           );
